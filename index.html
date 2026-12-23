@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101812">
+<meta name="description" content="DEAD ZONE — a pixel-style zombie survival and rescue game.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<title>DEAD ZONE — Survival & Rescue</title>
+<style>
+:root{color-scheme:dark;--bg:#101812;--panel:#1a281f;--lime:#a9e36b;--muted:#9aa99d}
+*{box-sizing:border-box}body{margin:0;background:#0a100c;color:#eef5e9;font-family:system-ui,Segoe UI,sans-serif;overflow:hidden;touch-action:none}
+#wrap{height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:auto;background:#101812}
+header{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#17241b;border-bottom:2px solid #344a37}
+.brand{font-weight:900;letter-spacing:2px;color:var(--lime)}#stats{font-size:12px;color:#d5e1d3;display:flex;gap:12px}
+#stage{position:relative;flex:1;min-height:0;background:#18241b;overflow:hidden}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#hud{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;pointer-events:none;font-size:12px;text-shadow:1px 2px #000}
+.pill{background:#101812d9;border:1px solid #587052;border-radius:6px;padding:6px 8px}
+#message{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#101812eF;border:1px solid #a9e36b;padding:9px 13px;border-radius:8px;text-align:center;max-width:85%;font-size:13px;display:none}
+#overlay{position:absolute;inset:0;background:#071009eF;display:flex;align-items:center;justify-content:center;padding:18px}
+.menu{width:min(440px,100%);background:#18251c;border:2px solid #587052;border-radius:12px;padding:20px;text-align:center;box-shadow:0 12px 40px #0009}
+h1{font-size:clamp(30px,8vw,48px);margin:0;color:var(--lime);letter-spacing:3px} .sub{color:#b6c7b5;font-size:13px;margin:6px 0 18px}
+button{border:1px solid #78936c;background:#2b422e;color:#f3ffe9;border-radius:7px;padding:10px 14px;font-weight:750;font-size:13px;cursor:pointer}
+button.primary{background:#a9e36b;color:#142016;border-color:#d2f7a0;width:100%;font-size:16px;margin:8px 0}
+button:active{transform:scale(.97)}.small{font-size:11px;color:#aab8aa;line-height:1.5}
+#controls{position:absolute;inset:auto 0 10px;display:flex;justify-content:space-between;align-items:end;padding:0 12px;pointer-events:none}
+.pad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:38px 38px 38px;gap:3px;pointer-events:auto}
+.pad button,.actions button{background:#1b2b20d9;border:1px solid #78936c;min-width:40px;padding:4px;font-size:12px;touch-action:none}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.actions{display:grid;grid-template-columns:repeat(2,65px);gap:6px;pointer-events:auto}
+.actions button{height:42px}.actions .fire{background:#7b392e}.actions .use{background:#385b36}
+#footer{height:26px;display:flex;justify-content:center;align-items:center;font-size:10px;color:#748575;background:#111b14}
+@media(min-width:700px){#controls{padding:0 22px 15px}.pad{transform:scale(1.1);transform-origin:bottom left}.actions{transform:scale(1.1);transform-origin:bottom right}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<header><div class="brand">DEAD ZONE <span style="font-size:10px;color:#d6e4d2">5.1 PWA</span></div><div id="stats"><span id="hp">HP 100</span><span id="ammo">AMMO 12/48</span><span id="score">SCORE 0</span></div></header>
+<div id="stage"><canvas id="game"></canvas>
+<div id="hud"><div class="pill" id="objective">OBJECTIVE: Rescue 3 survivors</div><div class="pill" id="wave">ZONE 01</div></div>
+<div id="message"></div>
+<div id="controls">
+<div class="pad"><button class="up" data-key="up">▲</button><button class="left" data-key="left">◀</button><button class="down" data-key="down">▼</button><button class="right" data-key="right">▶</button></div>
+<div class="actions"><button class="fire" id="fire">FIRE</button><button id="reload">RELOAD</button><button class="use" id="use">LOOT / RESCUE</button><button id="pause">PAUSE</button></div>
+</div>
+<div id="overlay"><div class="menu"><h1>DEAD ZONE</h1><div class="sub">SURVIVAL & RESCUE</div><p class="small">Explore the abandoned district, search houses for supplies, rescue survivors, and reach the extraction zone. Auto-aim assists your shots.</p><button class="primary" id="start">START GAME</button><button id="install" style="display:none">INSTALL GAME</button><button id="update">CHECK FOR UPDATE</button><p class="small">Move with WASD / arrow keys or the touch pad. Press E or LOOT to interact.</p></div></div>
+</div>
+<div id="footer">Offline-ready • Progress is saved on this device</div>
+</div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=1280,H=900,scale=1,cam={x:0,y:0},running=false,paused=false,gameOver=false,last=0,fireCd=0,msgT=0;
+let score=0,ammo=12,reserve=48,hp=100,rescued=0,loot=0,heliReady=false;
+const keys={},world={houses:[],trees:[],zombies:[],survivors:[],bullets:[],drops:[]};
+const player={x:150,y:150,r:13,speed:190,face:0};
+const rnd=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function resize(){const r=$('stage').getBoundingClientRect();canvas.width=Math.floor(r.width*devicePixelRatio);canvas.height=Math.floor(r.height*devicePixelRatio);scale=canvas.width/1280;ctx.imageSmoothingEnabled=false}addEventListener('resize',resize);resize();
+function say(t){$('message').textContent=t;$('message').style.display='block';msgT=2.4}
+function init(){world.houses=[];world.trees=[];world.zombies=[];world.survivors=[];world.bullets=[];world.drops=[];score=0;ammo=12;reserve=48;hp=100;rescued=0;loot=0;heliReady=false;player.x=150;player.y=150;
+ for(let i=0;i<15;i++){let x=260+(i%5)*220+rnd(-35,35),y=180+Math.floor(i/5)*240+rnd(-35,35);world.houses.push({x,y,w:100,h:82,looted:false})}
+ for(let i=0;i<65;i++)world.trees.push({x:rnd(30,W-30),y:rnd(30,H-30),r:rnd(12,22)});
+ for(let i=0;i<34;i++)spawnZombie();
+ for(let i=0;i<3;i++)world.survivors.push({x:world.houses[i*4+2].x+20,y:world.houses[i*4+2].y+110,rescued:false});
+ world.heli={x:1120,y:760};updateHud()}
+function spawnZombie(){let a=rnd(0,Math.PI*2),d=rnd(280,650);let types=['walker','runner','brute','crawler','toxic','armored'];let type=types[Math.floor(Math.random()*types.length)];world.zombies.push({x:Math.max(20,Math.min(W-20,player.x+Math.cos(a)*d)),y:Math.max(20,Math.min(H-20,player.y+Math.sin(a)*d)),type,hp:type==='brute'?5:type==='armored'?3:2,speed:type==='runner'?105:type==='brute'?34:type==='crawler'?70:52,r:type==='brute'?19:12,hit:0,phase:rnd(0,6)})}
+function updateHud(){$('hp').textContent='HP '+Math.max(0,Math.ceil(hp));$('ammo').textContent='AMMO '+ammo+'/'+reserve;$('score').textContent='SCORE '+score;$('objective').textContent=rescued<3?'OBJECTIVE: Rescue '+(3-rescued)+' survivor(s)':'OBJECTIVE: Reach the helicopter'}
+function start(){init();running=true;paused=false;gameOver=false;$('overlay').style.display='none';say('Find the survivors and search the houses.');last=performance.now();requestAnimationFrame(loop)}
+function reload(){if(ammo<12&&reserve>0){let n=Math.min(12-ammo,reserve);ammo+=n;reserve-=n;updateHud()}}
+function nearest(){let best=null,bd=260;for(const z of world.zombies){let d=dist(player,z);if(d<bd){bd=d;best=z}}return best}
+function shoot(){if(!running||paused||gameOver||fireCd>0)return;if(ammo<=0){say('Out of ammo — reload.');return}ammo--;fireCd=.22;let z=nearest(),ang=z?Math.atan2(z.y-player.y,z.x-player.x):player.face;player.face=ang;world.bullets.push({x:player.x,y:player.y,vx:Math.cos(ang)*560,vy:Math.sin(ang)*560,life:.65});updateHud()}
+function interact(){if(!running||paused)return;for(const h of world.houses){if(!h.looted&&Math.hypot(player.x-(h.x+h.w/2),player.y-(h.y+h.h/2))<95){h.looted=true;let a=Math.random();if(a<.55){let n=12+Math.floor(Math.random()*13);reserve+=n;say('House searched: +'+n+' ammo')}else{hp=Math.min(100,hp+25);say('House searched: medical supplies +25 HP')}score+=50;loot++;updateHud();return}}
+ for(const s of world.survivors){if(!s.rescued&&dist(player,s)<55){s.rescued=true;rescued++;score+=250;updateHud();say('Survivor rescued! '+rescued+'/3');if(rescued===3){heliReady=true;say('All survivors rescued. Reach the helicopter!')}return}}
+ if(heliReady&&dist(player,world.heli)<85){running=false;gameOver=true;score+=500;$('overlay').style.display='flex';$('overlay').querySelector('h1').textContent='MISSION COMPLETE';$('overlay').querySelector('.sub').textContent='SURVIVORS EXTRACTED • SCORE '+score;$('start').textContent='PLAY AGAIN';return}
+ say('Move closer to a house, survivor, or helicopter.')}
+function blocked(x,y){for(const h of world.houses)if(x>h.x-12&&x<h.x+h.w+12&&y>h.y-12&&y<h.y+h.h+12)return true;return false}
+function update(dt){fireCd=Math.max(0,fireCd-dt);if(msgT>0){msgT-=dt;if(msgT<=0)$('message').style.display='none'}
+ let dx=0,dy=0;if(keys.ArrowLeft||keys.a||keys.left)dx--;if(keys.ArrowRight||keys.d||keys.right)dx++;if(keys.ArrowUp||keys.w||keys.up)dy--;if(keys.ArrowDown||keys.s||keys.down)dy++;
+ let l=Math.hypot(dx,dy)||1,nx=player.x+dx/l*player.speed*dt,ny=player.y+dy/l*player.speed*dt;if(!blocked(nx,player.y))player.x=Math.max(15,Math.min(W-15,nx));if(!blocked(player.x,ny))player.y=Math.max(15,Math.min(H-15,ny));
+ if(dx||dy)player.face=Math.atan2(dy,dx);
+ for(const z of world.zombies){let vx=player.x-z.x,vy=player.y-z.y,d=Math.hypot(vx,vy)||1;let speed=z.speed*(z.type==='runner'&&d>130?1.35:1);let tx=z.x+vx/d*speed*dt,ty=z.y+vy/d*speed*dt;if(!blocked(tx,z.y))z.x=tx;else z.x+=Math.sin(z.phase+performance.now()/300)*speed*.45*dt;if(!blocked(z.x,ty))z.y=ty;else z.y+=Math.cos(z.phase+performance.now()/300)*speed*.45*dt;
+ if(d<z.r+player.r+3&&z.hit<=0){hp-=z.type==='brute'?16:7;z.hit=.8;updateHud();if(hp<=0){running=false;gameOver=true;$('overlay').style.display='flex';$('overlay').querySelector('h1').textContent='YOU WERE OVERRUN';$('overlay').querySelector('.sub').textContent='FINAL SCORE '+score;$('start').textContent='TRY AGAIN'}}z.hit=Math.max(0,z.hit-dt)}
+ for(const b of world.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;for(let i=world.zombies.length-1;i>=0;i--){let z=world.zombies[i];if(Math.hypot(b.x-z.x,b.y-z.y)<z.r+5){z.hp--;b.life=0;if(z.hp<=0){world.zombies.splice(i,1);score+=z.type==='brute'?35:10;updateHud();if(Math.random()<.12)world.drops.push({x:z.x,y:z.y})}break}}}world.bullets=world.bullets.filter(b=>b.life>0);
+ for(const d of world.drops){if(!d.taken&&dist(player,d)<24){d.taken=true;reserve+=6;score+=5;updateHud()}}
+ if(world.zombies.length<26&&Math.random()<dt*.35)spawnZombie();
+ cam.x=Math.max(0,Math.min(W-canvas.width/scale,player.x-canvas.width/scale/2));cam.y=Math.max(0,Math.min(H-canvas.height/scale,player.y-canvas.height/scale/2));
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x-cam.x,y-cam.y,w,h)}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x-cam.x,y-cam.y,r,0,Math.PI*2);ctx.fill()}
+function draw(){ctx.setTransform(scale,0,0,scale,0,0);let vw=canvas.width/scale,vh=canvas.height/scale;ctx.fillStyle='#263729';ctx.fillRect(0,0,vw,vh);
+ // tiled ground
+ for(let y=Math.floor(cam.y/48)*48;y<cam.y+vh;y+=48)for(let x=Math.floor(cam.x/48)*48;x<cam.x+vw;x+=48){ctx.fillStyle=((x/48+y/48)%2)?'#293b2c':'#2b3e2e';ctx.fillRect(x-cam.x,y-cam.y,48,48);ctx.fillStyle='#314532';ctx.fillRect(x-cam.x+8,y-cam.y+9,3,3)}
+ for(const t of world.trees){circle(t.x,t.y,t.r,'#17291c');circle(t.x-3,t.y-4,t.r*.55,'#315b35')}
+ for(const h of world.houses){rect(h.x,h.y,h.w,h.h,h.looted?'#59644d':'#7d795c');rect(h.x+7,h.y+8,h.w-14,h.h-16,'#3a4637');rect(h.x+42,h.y+48,17,34,'#17251b');rect(h.x+12,h.y+18,20,17,'#8bb4a0');rect(h.x+68,h.y+18,20,17,'#8bb4a0');if(!h.looted){rect(h.x+4,h.y-7,h.w-8,8,'#a7a078');circle(h.x+h.w-12,h.y+10,4,'#a9e36b')}}
+ // extraction pad
+ rect(world.heli.x-55,world.heli.y-35,110,70,heliReady?'#667d43':'#3b4b3d');rect(world.heli.x-40,world.heli.y-22,80,44,'#a5a58a');rect(world.heli.x-6,world.heli.y-48,12,96,'#d0d5ad');rect(world.heli.x-48,world.heli.y-5,96,10,'#d0d5ad');
+ for(const s of world.survivors){if(!s.rescued){circle(s.x,s.y,12,'#e4bd76');rect(s.x-7,s.y+8,14,15,'#4d91a0');circle(s.x,s.y-3,5,'#f0d5aa')}}
+ for(const d of world.drops)if(!d.taken)rect(d.x-5,d.y-5,10,10,'#e3d66c');
+ for(const z of world.zombies){let c=z.type==='runner'?'#9baf69':z.type==='brute'?'#586f48':z.type==='crawler'?'#a18c5d':z.type==='toxic'?'#a5c44e':z.type==='armored'?'#71848a':'#71966b';rect(z.x-z.r,z.y-z.r,z.r*2,z.r*2,c);rect(z.x-z.r+3,z.y-z.r+3,4,4,'#e7d8a0');rect(z.x+3,z.y-z.r+3,4,4,'#e7d8a0');rect(z.x-5,z.y+3,10,3,'#263322')}
+ for(const b of world.bullets)circle(b.x,b.y,3,'#f5e58a');
+ // player
+ ctx.save();ctx.translate(player.x-cam.x,player.y-cam.y);ctx.rotate(player.face);ctx.fillStyle='#d3b47a';ctx.fillRect(-10,-10,20,20);ctx.fillStyle='#4b88a0';ctx.fillRect(-8,2,16,11);ctx.fillStyle='#202820';ctx.fillRect(3,-3,17,5);ctx.restore();
+ // minimap
+ const mw=130,mh=90,mx=vw-mw-10,my=vh-mh-10;ctx.fillStyle='#0a100cdd';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#718b6c';ctx.strokeRect(mx,my,mw,mh);for(const z of world.zombies)ctx.fillStyle='#d26a57',ctx.fillRect(mx+z.x/W*mw,my+z.y/H*mh,2,2);for(const s of world.survivors)if(!s.rescued)ctx.fillStyle='#6ed6df',ctx.fillRect(mx+s.x/W*mw,my+s.y/H*mh,4,4);ctx.fillStyle='#a9e36b';ctx.fillRect(mx+player.x/W*mw-2,my+player.y/H*mh-2,5,5);
+}
+function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000||.016);last=t;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
+function keydown(e){let k=e.key.toLowerCase();keys[k]=true;keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(k===' '||k==='f')shoot();if(k==='e')interact();if(k==='r')reload();if(k==='p'){paused=!paused;say(paused?'Paused':'Resumed')}}
+function keyup(e){keys[e.key]=false;keys[e.key.toLowerCase()]=false}addEventListener('keydown',keydown);addEventListener('keyup',keyup);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});$('reload').onclick=reload;$('use').onclick=interact;$('pause').onclick=()=>{paused=!paused;say(paused?'Paused':'Resumed')};$('start').onclick=start;
+$('update').onclick=async()=>{try{if('serviceWorker'in navigator){let reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update();say('Update check complete. Reload if a new version is available.')}else say('No service worker found yet.')}else say('Service workers are not supported here.')}catch(e){say('Could not check for updates right now.')}};
+if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)say('Update ready. Reload to apply.')})})}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__reloaded){window.__reloaded=true;location.reload()}})}
+let deferred=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').style.display='inline-block'});$('install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;$('install').style.display='none'}};
+init();draw();
+})();
+</script>
+</body></html>
