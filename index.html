@@ -9,21 +9,25 @@
 <link rel="icon" href="icon-192.png">
 <title>DEAD ZONE — Survival & Rescue</title>
 <style>
-:root{color-scheme:dark;--bg:#101812;--panel:#1a281f;--lime:#b9f477;--muted:#9aa99d;--cyan:#7ce4dc;--amber:#ffcf70}
-*{box-sizing:border-box}body{margin:0;background:#0a100c;color:#eef5e9;font-family:system-ui,Segoe UI,sans-serif;overflow:hidden;touch-action:none}
-#wrap{height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:auto;background:#101812}
-header{height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:linear-gradient(90deg,#101c15,#263c2a,#101c15);border-bottom:2px solid #78965c;box-shadow:0 3px 18px #0009;z-index:2}
-.brand{font-weight:900;letter-spacing:2px;color:var(--lime)}#stats{font-size:12px;color:#d5e1d3;display:flex;gap:12px}
+:root{color-scheme:dark;--bg:#09120e;--panel:#14231b;--lime:#c7ff76;--muted:#a2b4a5;--cyan:#83e8e2;--amber:#ffd17b;--line:#506b50}
+*{box-sizing:border-box}body{margin:0;background:#050a07;color:#eef7e9;font-family:system-ui,Segoe UI,sans-serif;overflow:hidden;touch-action:none}
+#wrap{height:100dvh;display:flex;flex-direction:column;max-width:1200px;margin:auto;background:#0b1510;box-shadow:0 0 60px #000}
+header{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:linear-gradient(100deg,#08130d,#1c3424 48%,#0a160f);border-bottom:1px solid #78965c;box-shadow:0 4px 22px #000b;z-index:2}
+.brand{font-weight:1000;letter-spacing:2.5px;color:var(--lime);text-shadow:0 0 14px #b9f47755}#stats{font-size:11px;color:#e1ebdc;display:flex;gap:10px;align-items:center}#stats span{padding:5px 7px;border:1px solid #526b50;background:#09140ed9;border-radius:5px;white-space:nowrap}
 #stage{position:relative;flex:1;min-height:0;background:radial-gradient(ellipse at center,#354a36,#101812 75%);overflow:hidden}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
-#hud{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;pointer-events:none;font-size:12px;text-shadow:1px 2px #000}
-.pill{background:#101812d9;border:1px solid #587052;border-radius:6px;padding:6px 8px}
-#message{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#101812eF;border:1px solid #a9e36b;padding:9px 13px;border-radius:8px;text-align:center;max-width:85%;font-size:13px;display:none}
-#overlay{position:absolute;inset:0;background:#071009eF;display:flex;align-items:center;justify-content:center;padding:18px}
-.menu{width:min(470px,100%);background:linear-gradient(145deg,#223729,#101a14);border:2px solid #9cbe70;border-radius:16px;padding:22px;text-align:center;box-shadow:0 16px 55px #000b, inset 0 0 28px #a9e36b12}
-h1{font-size:clamp(30px,8vw,48px);margin:0;color:var(--lime);letter-spacing:3px} .sub{color:#b6c7b5;font-size:13px;margin:6px 0 18px}
-button{border:1px solid #78936c;background:#2b422e;color:#f3ffe9;border-radius:7px;padding:10px 14px;font-weight:750;font-size:13px;cursor:pointer}
-button.primary{background:#a9e36b;color:#142016;border-color:#d2f7a0;width:100%;font-size:16px;margin:8px 0}
+#hud{position:absolute;inset:9px 9px auto;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font-size:11px;text-shadow:1px 2px #000}
+.pill{background:linear-gradient(135deg,#07130feF,#17281deF);border:1px solid #69855b;border-radius:6px;padding:7px 10px;box-shadow:0 3px 12px #0008;letter-spacing:.3px}
+#message{position:absolute;left:50%;top:15%;transform:translateX(-50%);background:#09140ff2;border:1px solid var(--lime);box-shadow:0 8px 28px #000b;padding:10px 15px;border-radius:7px;text-align:center;max-width:88%;font-size:13px;z-index:3}
+#overlay{position:absolute;inset:0;background:linear-gradient(135deg,#030905ee,#09170feF 55%,#020704f2);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.menu{width:min(520px,100%);background:linear-gradient(145deg,#1c3525f5,#0b1710f8 72%);border:1px solid #9cbe70;border-radius:12px;padding:clamp(18px,4vw,30px);text-align:center;box-shadow:0 20px 70px #000d,inset 0 0 45px #a9e36b12;position:relative}
+.menu:before{content:"FIELD OPERATIONS  /  CLASSIFIED";display:block;color:#a6c58c;font-size:9px;letter-spacing:3px;margin-bottom:10px}
+h1{font-size:clamp(34px,9vw,58px);margin:0;color:var(--lime);letter-spacing:4px;text-shadow:0 0 22px #b9f47744} .sub{color:#d0dfcb;font-size:12px;letter-spacing:2px;margin:7px 0 18px}
+.menu .small{font-size:11px;color:#b4c5b2;line-height:1.6}.menu .features{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0}
+.menu .feature{border:1px solid #506b50;background:#0b1710a8;border-radius:6px;padding:9px 5px;color:#d9e8d2;font-size:10px}
+.menu .feature b{display:block;color:var(--lime);font-size:11px;letter-spacing:1px;margin-bottom:3px}
+button{border:1px solid #78936c;background:linear-gradient(180deg,#304b34,#1a3021);color:#f3ffe9;border-radius:6px;padding:10px 14px;font-weight:750;font-size:12px;cursor:pointer;box-shadow:0 3px 8px #0005}
+button.primary{background:linear-gradient(180deg,#d4ff91,#91c957);color:#142016;border-color:#e4ffb5;width:100%;font-size:16px;margin:8px 0;letter-spacing:1.5px;box-shadow:0 0 20px #a9e36b2c}
 button:active{transform:scale(.97)}.small{font-size:11px;color:#aab8aa;line-height:1.5}
 /* Touch-control fix: prevent long-press text selection and browser callouts */
 button,#controls,#controls *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
@@ -41,7 +45,7 @@ button{ -webkit-user-drag:none }
 </head>
 <body>
 <div id="wrap">
-<header><div class="brand">DEAD ZONE <span style="font-size:10px;color:#d6e4d2">5.2 PWA</span></div><div id="stats"><span id="hp">HP 100</span><span id="ammo">AMMO 12/48</span><span id="weapon">PISTOL</span><span id="score">SCORE 0</span></div></header>
+<header><div class="brand">DEAD ZONE <span style="font-size:10px;color:#d6e4d2">6.0 PWA</span></div><div id="stats"><span id="hp">HP 100</span><span id="ammo">AMMO 12/48</span><span id="weapon">PISTOL</span><span id="score">SCORE 0</span></div></header>
 <div id="stage"><canvas id="game"></canvas>
 <div id="hud"><div class="pill" id="objective">OBJECTIVE: Rescue 3 survivors</div><div class="pill" id="wave">ZONE 01</div></div>
 <div id="message"></div>
@@ -49,9 +53,9 @@ button{ -webkit-user-drag:none }
 <div class="pad"><button class="up" data-key="up">▲</button><button class="left" data-key="left">◀</button><button class="down" data-key="down">▼</button><button class="right" data-key="right">▶</button></div>
 <div class="actions"><button class="fire" id="fire">FIRE</button><button id="reload">RELOAD</button><button class="use" id="use">LOOT / RESCUE</button><button id="switch">WEAPON</button><button id="pause">PAUSE</button></div>
 </div>
-<div id="overlay"><div class="menu"><h1>DEAD ZONE</h1><div class="sub">SURVIVAL & RESCUE • OUTBREAK PROTOCOL</div><p class="small">Five expanding outbreak zones. Search supply caches, rescue survivors, unlock stronger weapons, and survive increasingly dangerous infected.</p><button class="primary" id="start">START GAME</button><button id="install" style="display:none">INSTALL GAME</button><button id="update">CHECK FOR UPDATE</button><p class="small">Move with WASD / arrow keys or the touch pad. Press E or LOOT to interact.</p></div></div>
+<div id="overlay"><div class="menu"><h1>DEAD ZONE</h1><div class="sub">SURVIVAL & RESCUE • OUTBREAK PROTOCOL</div><p class="small">Explore a vast pixel-art quarantine zone. Search abandoned homes, rescue stranded civilians, and reach the extraction point across five escalating districts.</p><div class="features"><div class="feature"><b>05 DISTRICTS</b>Expanding world</div><div class="feature"><b>RESCUE OPS</b>Find survivors</div><div class="feature"><b>LOOT ZONES</b>Search homes</div></div><button class="primary" id="start">DEPLOY TO FIELD</button><button id="install" style="display:none">INSTALL GAME</button><button id="update">CHECK FOR UPDATE</button><p class="small">Move with WASD / arrow keys or the touch pad. Press E or LOOT to interact.</p></div></div>
 </div>
-<div id="footer">Offline-ready • Progress is saved on this device</div>
+<div id="footer">FIELD NETWORK // FIVE DISTRICTS // SURVIVOR EXTRACTION</div>
 </div>
 <script>
 window.addEventListener('error',function(e){
@@ -105,25 +109,123 @@ function update(dt){fireCd=Math.max(0,fireCd-dt);if(msgT>0){msgT-=dt;if(msgT<=0)
 }
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x-cam.x,y-cam.y,w,h)}
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x-cam.x,y-cam.y,r,0,Math.PI*2);ctx.fill()}
-function draw(){ctx.setTransform(scale,0,0,scale,0,0);let vw=canvas.width/scale,vh=canvas.height/scale;if(shake>0)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));ctx.fillStyle='#263729';ctx.fillRect(0,0,vw,vh);
- // tiled ground
- for(let y=Math.floor(cam.y/48)*48;y<cam.y+vh;y+=48)for(let x=Math.floor(cam.x/48)*48;x<cam.x+vw;x+=48){ctx.fillStyle=((x/48+y/48)%2)?'#293b2c':'#2b3e2e';ctx.fillRect(x-cam.x,y-cam.y,48,48);ctx.fillStyle='#314532';ctx.fillRect(x-cam.x+8,y-cam.y+9,3,3)}
- for(const t of world.trees){circle(t.x,t.y,t.r,'#17291c');circle(t.x-3,t.y-4,t.r*.55,'#315b35')}
- for(const h of world.houses){rect(h.x,h.y,h.w,h.h,h.looted?'#59644d':'#7d795c');rect(h.x+7,h.y+8,h.w-14,h.h-16,'#3a4637');rect(h.x+42,h.y+48,17,34,'#17251b');rect(h.x+12,h.y+18,20,17,'#8bb4a0');rect(h.x+68,h.y+18,20,17,'#8bb4a0');if(!h.looted){rect(h.x+4,h.y-7,h.w-8,8,'#a7a078');circle(h.x+h.w-12,h.y+10,4,'#a9e36b')}}
- // extraction pad
- rect(world.heli.x-55,world.heli.y-35,110,70,heliReady?'#667d43':'#3b4b3d');rect(world.heli.x-40,world.heli.y-22,80,44,'#a5a58a');rect(world.heli.x-6,world.heli.y-48,12,96,'#d0d5ad');rect(world.heli.x-48,world.heli.y-5,96,10,'#d0d5ad');
- for(const s of world.survivors){if(!s.rescued){circle(s.x,s.y,12,'#e4bd76');rect(s.x-7,s.y+8,14,15,'#4d91a0');circle(s.x,s.y-3,5,'#f0d5aa')}}
- for(const d of world.drops)if(!d.taken)rect(d.x-5,d.y-5,10,10,'#e3d66c');
- for(const z of world.zombies){let c=z.type==='runner'?'#9baf69':z.type==='brute'?'#586f48':z.type==='crawler'?'#a18c5d':z.type==='toxic'?'#a5c44e':z.type==='armored'?'#71848a':z.type==='screamer'?'#ba7dba':'#71966b';circle(z.x,z.y,z.r+3,'#152016');rect(z.x-z.r,z.y-z.r,z.r*2,z.r*2,c);rect(z.x-z.r+3,z.y-z.r+3,4,4,'#e7d8a0');rect(z.x+3,z.y-z.r+3,4,4,'#e7d8a0');rect(z.x-5,z.y+3,10,3,'#263322')}
- for(const b of world.bullets){circle(b.x,b.y,weaponIndex===2?4:3,weaponIndex===4?'#7ce4dc':'#f5e58a');circle(b.x-b.vx*.018,b.y-b.vy*.018,2,'#ffcf70')}
- // atmospheric glow and drifting motes
- const glow=ctx.createRadialGradient(vw*.5,vh*.48,40,vw*.5,vh*.48,Math.max(vw,vh)*.72);glow.addColorStop(0,'#00000000');glow.addColorStop(1,'#02080688');ctx.fillStyle=glow;ctx.fillRect(0,0,vw,vh);for(let i=0;i<22;i++){let px=(i*97+weatherTick*13)%(vw+30),py=(i*61+Math.sin(weatherTick+i)*18)%(vh+20);ctx.fillStyle='#d4e5c022';ctx.fillRect(px,py,2,2)}
- // player
- ctx.save();ctx.translate(player.x-cam.x,player.y-cam.y);ctx.rotate(player.face);ctx.fillStyle='#d3b47a';ctx.fillRect(-10,-10,20,20);ctx.fillStyle='#4b88a0';ctx.fillRect(-8,2,16,11);ctx.fillStyle='#202820';ctx.fillRect(3,-3,17,5);ctx.restore();
- // minimap
- const mw=130,mh=90,mx=vw-mw-10,my=vh-mh-10;ctx.fillStyle='#0a100cdd';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#718b6c';ctx.strokeRect(mx,my,mw,mh);for(const z of world.zombies)ctx.fillStyle='#d26a57',ctx.fillRect(mx+z.x/W*mw,my+z.y/H*mh,2,2);for(const s of world.survivors)if(!s.rescued)ctx.fillStyle='#6ed6df',ctx.fillRect(mx+s.x/W*mw,my+s.y/H*mh,4,4);ctx.fillStyle='#a9e36b';ctx.fillRect(mx+player.x/W*mw-2,my+player.y/H*mh-2,5,5);
-}
-function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000||.016);last=t;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
+function draw(){
+ ctx.setTransform(scale,0,0,scale,0,0);
+ const vw=canvas.width/scale,vh=canvas.height/scale;
+ ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
+ ctx.fillStyle='#243629';ctx.fillRect(0,0,vw,vh);
+ // Pixel-grid terrain with cracked paving, grass patches and worn road lanes.
+ const tile=48;
+ for(let y=Math.floor(cam.y/tile)*tile;y<cam.y+vh+tile;y+=tile){
+  for(let x=Math.floor(cam.x/tile)*tile;x<cam.x+vw+tile;x+=tile){
+   const sx=x-cam.x,sy=y-cam.y,seed=Math.abs(Math.floor(x*13+y*7))%11;
+   ctx.fillStyle=((Math.floor(x/tile)+Math.floor(y/tile))%2)?'#293d2e':'#2d4231';ctx.fillRect(sx,sy,tile,tile);
+   ctx.fillStyle=seed%3===0?'#40513a':'#354a35';ctx.fillRect(sx+7+seed,sy+9,2,2);
+   if(seed===2){ctx.fillStyle='#18291e';ctx.fillRect(sx+28,sy+30,9,2);ctx.fillRect(sx+31,sy+27,2,8)}
+   if(seed===5){ctx.fillStyle='#61704a';ctx.fillRect(sx+13,sy+34,2,6);ctx.fillRect(sx+17,sy+31,2,8)}
+  }
+ }
+ // Faded streets crossing the district.
+ ctx.fillStyle='#303a32';ctx.fillRect(0-cam.x,Math.floor(H*.52/64)*64-cam.y,W,54);
+ ctx.fillStyle='#66705b';for(let x=0;x<W;x+=90)ctx.fillRect(x-cam.x,Math.floor(H*.52/64)*64-cam.y+25,34,3);
+ // Broken road markings and scattered debris.
+ for(let i=0;i<Math.min(70,Math.floor(W/30));i++){let x=(i*173+91)%W,y=(i*257+63)%H;ctx.fillStyle=i%3?'#17271d':'#657052';ctx.fillRect(x-cam.x,y-cam.y,4+(i%4)*2,3)}
+ // Trees: layered canopies, trunks and pixel highlights.
+ for(const t of world.trees){
+  const x=t.x-cam.x,y=t.y-cam.y;
+  ctx.fillStyle='#111e16';ctx.fillRect(x-4,y+4,9,13);
+  ctx.fillStyle='#17271b';ctx.fillRect(x-t.r,y-t.r*.45,t.r*2,t.r*1.45);
+  ctx.fillStyle='#24452b';ctx.fillRect(x-t.r*.72,y-t.r,t.r*1.45,t.r*1.4);
+  ctx.fillStyle='#3b6540';ctx.fillRect(x-t.r*.45,y-t.r*.72,Math.max(4,t.r*.5),4);
+  ctx.fillStyle='#192e20';ctx.fillRect(x+t.r*.25,y-t.r*.1,5,5);
+ }
+ // Buildings with cast shadows, roof panels, lit windows, doors and loot markers.
+ for(const h of world.houses){
+  const x=h.x-cam.x,y=h.y-cam.y;
+  ctx.fillStyle='#101a13';ctx.fillRect(x-5,y+7,h.w+12,h.h+10);
+  ctx.fillStyle=h.looted?'#535e4a':'#77765c';ctx.fillRect(x,y,h.w,h.h);
+  ctx.fillStyle=h.looted?'#343f35':'#4d5941';ctx.fillRect(x+5,y+5,h.w-10,h.h-10);
+  ctx.fillStyle='#9a9870';ctx.fillRect(x-3,y-7,h.w+6,12);
+  ctx.fillStyle='#c1b78b';ctx.fillRect(x+4,y-9,h.w-8,4);
+  ctx.fillStyle='#252f25';ctx.fillRect(x+10,y+15,22,18);ctx.fillRect(x+h.w-32,y+15,22,18);
+  ctx.fillStyle=h.looted?'#53675c':'#8bb4a0';ctx.fillRect(x+13,y+18,16,12);ctx.fillRect(x+h.w-29,y+18,16,12);
+  ctx.fillStyle='#d0c28c';ctx.fillRect(x+20,y+15,2,18);ctx.fillRect(x+10,y+23,22,2);
+  ctx.fillRect(x+h.w-21,y+15,2,18);ctx.fillRect(x+h.w-32,y+23,22,2);
+  ctx.fillStyle='#17231a';ctx.fillRect(x+42,y+48,18,34);
+  ctx.fillStyle='#8e7956';ctx.fillRect(x+45,y+52,12,29);
+  ctx.fillStyle='#b8a57a';ctx.fillRect(x+54,y+64,2,2);
+  if(!h.looted){ctx.fillStyle='#c7ff76';ctx.fillRect(x+h.w-15,y+8,6,6);ctx.fillStyle='#c7ff7644';ctx.fillRect(x+h.w-20,y+3,16,16)}
+  else{ctx.fillStyle='#222b22';ctx.fillRect(x+7,y+6,12,4);ctx.fillRect(x+h.w-22,y+h.h-10,14,3)}
+ }
+ // Extraction zone and helicopter beacon.
+ const hx=world.heli.x-cam.x,hy=world.heli.y-cam.y;
+ ctx.fillStyle='#101a14';ctx.fillRect(hx-65,hy-40,130,80);
+ ctx.strokeStyle=heliReady?'#c7ff76':'#829078';ctx.lineWidth=3;ctx.strokeRect(hx-56,hy-32,112,64);
+ ctx.fillStyle=heliReady?'#667e43':'#35483a';ctx.fillRect(hx-48,hy-24,96,48);
+ ctx.fillStyle='#a5a58a';ctx.fillRect(hx-19,hy-10,38,20);ctx.fillRect(hx-7,hy-34,14,68);
+ ctx.fillStyle='#d0d5ad';ctx.fillRect(hx-52,hy-3,104,6);ctx.fillRect(hx-3,hy-43,6,86);
+ ctx.fillStyle=heliReady?'#c7ff76':'#8c9a78';ctx.fillRect(hx-9,hy-16,18,4);ctx.fillRect(hx-9,hy+12,18,4);
+ // Survivors with visible colored clothing and a beacon ring.
+ for(const v of world.survivors)if(!v.rescued){
+  const x=v.x-cam.x,y=v.y-cam.y;
+  ctx.strokeStyle='#83e8e288';ctx.lineWidth=2;ctx.strokeRect(x-16,y-17,32,34);
+  ctx.fillStyle='#17241b';ctx.fillRect(x-9,y-1,18,20);
+  ctx.fillStyle='#4d91a0';ctx.fillRect(x-8,y+2,16,13);
+  ctx.fillStyle='#e4bd76';ctx.fillRect(x-6,y-13,12,12);
+  ctx.fillStyle='#f0d5aa';ctx.fillRect(x-4,y-10,3,3);ctx.fillRect(x+2,y-10,3,3);
+  ctx.fillStyle='#d9e7d1';ctx.fillRect(x-10,y+15,7,4);ctx.fillRect(x+3,y+15,7,4);
+ }
+ // Supply drops glow.
+ for(const d of world.drops)if(!d.taken){let x=d.x-cam.x,y=d.y-cam.y;ctx.fillStyle='#e3d66c33';ctx.fillRect(x-10,y-10,20,20);ctx.fillStyle='#e3d66c';ctx.fillRect(x-5,y-5,10,10);ctx.fillStyle='#fff3a8';ctx.fillRect(x-2,y-2,4,4)}
+ // Infected with silhouettes, clothing blocks and variant-specific accents.
+ for(const z of world.zombies){
+  const x=z.x-cam.x,y=z.y-cam.y,r=z.r;
+  const col=z.type==='runner'?'#a4bd70':z.type==='brute'?'#596f49':z.type==='crawler'?'#a18c5d':z.type==='toxic'?'#b3cb52':z.type==='armored'?'#778c91':z.type==='screamer'?'#b47bc4':'#71966b';
+  ctx.fillStyle='#101a13';ctx.fillRect(x-r-3,y-r+3,r*2+6,r*2+7);
+  if(z.type==='crawler'){ctx.fillStyle=col;ctx.fillRect(x-r-5,y-4,r*2+10,10);ctx.fillRect(x-r-9,y+2,8,5);ctx.fillRect(x+r+1,y+2,8,5)}
+  else{
+   ctx.fillStyle=col;ctx.fillRect(x-r+2,y-r+5,r*2-4,r*2-1);
+   ctx.fillStyle=z.type==='armored'?'#b6c4bd':'#425d3d';ctx.fillRect(x-r+4,y+1,r*2-8,r-1);
+   ctx.fillStyle=col;ctx.fillRect(x-r-4,y-r+8,6,12);ctx.fillRect(x+r-2,y-r+8,6,12);
+   ctx.fillStyle='#d2c69a';ctx.fillRect(x-r+4,y-r-3,r*2-8,9);
+   ctx.fillStyle='#263126';ctx.fillRect(x-r+6,y-r+1,3,3);ctx.fillRect(x+r-9,y-r+1,3,3);
+   ctx.fillStyle=z.type==='toxic'?'#d9ff66':z.type==='screamer'?'#f1b8ff':'#e7d8a0';ctx.fillRect(x-r+6,y-r+1,2,2);ctx.fillRect(x+r-8,y-r+1,2,2);
+   if(z.type==='brute'){ctx.fillStyle='#344b35';ctx.fillRect(x-r-4,y-r+7,5,r+9);ctx.fillRect(x+r-1,y-r+7,5,r+9)}
+   if(z.type==='armored'){ctx.fillStyle='#a6b7b2';ctx.fillRect(x-r+1,y-2,r*2-2,7);ctx.fillStyle='#52646a';ctx.fillRect(x-3,y-r+2,6,7)}
+   if(z.type==='screamer'){ctx.fillStyle='#edb5ff';ctx.fillRect(x-2,y-r-7,4,4)}
+   if(z.type==='toxic'){ctx.fillStyle='#caff65';ctx.fillRect(x-r-3,y-r-3,3,3);ctx.fillRect(x+r,y+r,3,3)}
+  }
+  ctx.fillStyle='#1a251b';ctx.fillRect(x-r+4,y+r-1,5,5);ctx.fillRect(x+r-8,y+r-1,5,5);
+ }
+ // Projectiles and impact pixels.
+ for(const b of world.bullets){const x=b.x-cam.x,y=b.y-cam.y;ctx.fillStyle=weaponIndex===4?'#7ce4dc':'#fff0a0';ctx.fillRect(x-2,y-2,5,5);ctx.fillStyle='#f7c96d88';ctx.fillRect(x-b.vx*.018-cam.x+b.x,y-b.vy*.018-cam.y+b.y,3,3)}
+ // Player sprite, backpack, face direction and shadow.
+ const px=player.x-cam.x,py=player.y-cam.y;
+ ctx.fillStyle='#111b14';ctx.fillRect(px-13,py+7,27,9);
+ ctx.save();ctx.translate(px,py);ctx.rotate(player.face);
+ ctx.fillStyle='#202b20';ctx.fillRect(-10,-8,21,21);
+ ctx.fillStyle='#4b88a0';ctx.fillRect(-8,-5,16,15);
+ ctx.fillStyle='#d3b47a';ctx.fillRect(-7,-12,14,10);
+ ctx.fillStyle='#f0d5aa';ctx.fillRect(1,-10,4,3);
+ ctx.fillStyle='#2b4036';ctx.fillRect(-12,-3,5,10);
+ ctx.fillStyle='#17231a';ctx.fillRect(5,-3,18,5);
+ ctx.fillStyle='#b6c9b4';ctx.fillRect(18,-2,5,3);
+ ctx.restore();
+ // Fog, vignette, and animated ambient dust.
+ const fog=ctx.createRadialGradient(vw*.5,vh*.48,30,vw*.5,vh*.48,Math.max(vw,vh)*.78);
+ fog.addColorStop(0,'#07110a00');fog.addColorStop(.72,'#06100822');fog.addColorStop(1,'#020704b8');ctx.fillStyle=fog;ctx.fillRect(0,0,vw,vh);
+ for(let i=0;i<30;i++){let dx=(i*97+weatherTick*(i%2?10:17))%(vw+20),dy=(i*61+Math.sin(weatherTick*.7+i)*20)%(vh+20);ctx.fillStyle=i%4?'#d4e5c025':'#d9e8bd45';ctx.fillRect(dx,dy,2,2)}
+ // Compact tactical minimap with zone boundary and mission markers.
+ const mw=142,mh=96,mx=vw-mw-10,my=vh-mh-10;
+ ctx.fillStyle='#07110ee8';ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle='#91aa7d';ctx.lineWidth=2;ctx.strokeRect(mx,my,mw,mh);
+ ctx.fillStyle='#4b5e46';ctx.fillRect(mx+2,my+2,mw-4,mh-4);
+ for(const h of world.houses){ctx.fillStyle='#8c8c6b';ctx.fillRect(mx+h.x/W*mw,my+h.y/H*mh,Math.max(2,h.w/W*mw),Math.max(2,h.h/H*mh))}
+ for(const z of world.zombies){ctx.fillStyle='#e16d59';ctx.fillRect(mx+z.x/W*mw,my+z.y/H*mh,2,2)}
+ for(const v of world.survivors)if(!v.rescued){ctx.fillStyle='#83e8e2';ctx.fillRect(mx+v.x/W*mw-1,my+v.y/H*mh-1,4,4)}
+ ctx.fillStyle=heliReady?'#c7ff76':'#e0c77a';ctx.fillRect(mx+world.heli.x/W*mw-2,my+world.heli.y/H*mh-2,5,5);
+ ctx.fillStyle='#fff';ctx.fillRect(mx+player.x/W*mw-2,my+player.y/H*mh-2,5,5);
+ ctx.restore();
+}function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000||.016);last=t;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
 function keydown(e){let k=e.key.toLowerCase();keys[k]=true;keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(k===' '||k==='f')shoot();if(k==='e')interact();if(k==='r')reload();if(k==='q')cycleWeapon();if(k==='p'){paused=!paused;say(paused?'Paused':'Resumed')}}
 function keyup(e){keys[e.key]=false;keys[e.key.toLowerCase()]=false}addEventListener('keydown',keydown);addEventListener('keyup',keyup);
 // Reliable hold-to-move controls. Pointer capture keeps receiving release events.
