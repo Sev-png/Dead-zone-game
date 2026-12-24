@@ -1,4 +1,4 @@
-const CACHE_NAME = "dead-zone-pwa-v4";
+const CACHE_NAME = "dead-zone-pwa-v5";
 const CORE = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", event => {
@@ -19,8 +19,6 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
 
-  // Always check the network for page navigations so users do not stay
-  // trapped on an old cached game after a GitHub Pages update.
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(response => {
