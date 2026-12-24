@@ -198,7 +198,7 @@ function draw(){
   ctx.fillStyle='#1a251b';ctx.fillRect(x-r+4,y+r-1,5,5);ctx.fillRect(x+r-8,y+r-1,5,5);
  }
  // Projectiles and impact pixels.
- for(const b of world.bullets){const x=b.x-cam.x,y=b.y-cam.y;ctx.fillStyle=weaponIndex===4?'#7ce4dc':'#fff0a0';ctx.fillRect(x-2,y-2,5,5);ctx.fillStyle='#f7c96d88';ctx.fillRect(x-b.vx*.018-cam.x+b.x,y-b.vy*.018-cam.y+b.y,3,3)}
+ for(const b of world.bullets){const x=b.x-cam.x,y=b.y-cam.y;ctx.fillStyle=weaponIndex===4?'#7ce4dc':'#fff0a0';ctx.fillRect(x-2,y-2,5,5);ctx.fillStyle='#f7c96d88';ctx.fillRect(x-b.vx*.018,y-b.vy*.018,3,3)}
  // Player sprite, backpack, face direction and shadow.
  const px=player.x-cam.x,py=player.y-cam.y;
  ctx.fillStyle='#111b14';ctx.fillRect(px-13,py+7,27,9);
