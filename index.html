@@ -25,6 +25,10 @@ h1{font-size:clamp(30px,8vw,48px);margin:0;color:var(--lime);letter-spacing:3px}
 button{border:1px solid #78936c;background:#2b422e;color:#f3ffe9;border-radius:7px;padding:10px 14px;font-weight:750;font-size:13px;cursor:pointer}
 button.primary{background:#a9e36b;color:#142016;border-color:#d2f7a0;width:100%;font-size:16px;margin:8px 0}
 button:active{transform:scale(.97)}.small{font-size:11px;color:#aab8aa;line-height:1.5}
+/* Touch-control fix: prevent long-press text selection and browser callouts */
+button,#controls,#controls *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button{ -webkit-user-drag:none }
+#controls{overscroll-behavior:contain}
 #controls{position:absolute;inset:auto 0 10px;display:flex;justify-content:space-between;align-items:end;padding:0 12px;pointer-events:none}
 .pad{display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:38px 38px 38px;gap:3px;pointer-events:auto}
 .pad button,.actions button{background:#1b2b20d9;border:1px solid #78936c;min-width:40px;padding:4px;font-size:12px;touch-action:none}
@@ -109,7 +113,27 @@ function draw(){ctx.setTransform(scale,0,0,scale,0,0);let vw=canvas.width/scale,
 function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000||.016);last=t;if(!paused)update(dt);draw();requestAnimationFrame(loop)}
 function keydown(e){let k=e.key.toLowerCase();keys[k]=true;keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(k===' '||k==='f')shoot();if(k==='e')interact();if(k==='r')reload();if(k==='p'){paused=!paused;say(paused?'Paused':'Resumed')}}
 function keyup(e){keys[e.key]=false;keys[e.key.toLowerCase()]=false}addEventListener('keydown',keydown);addEventListener('keyup',keyup);
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+// Reliable hold-to-move controls. Pointer capture keeps receiving release events.
+const activeMovePointers=new Map();
+function releaseMovePointer(e){const k=activeMovePointers.get(e.pointerId);if(k){keys[k]=false;activeMovePointers.delete(e.pointerId)}}
+document.querySelectorAll('[data-key]').forEach(b=>{
+ const k=b.dataset.key;
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('dragstart',e=>e.preventDefault());
+ b.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  activeMovePointers.set(e.pointerId,k);
+  keys[k]=true;
+  try{b.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ b.addEventListener('pointerup',releaseMovePointer);
+ b.addEventListener('pointercancel',releaseMovePointer);
+ b.addEventListener('lostpointercapture',releaseMovePointer);
+});
+addEventListener('pointerup',releaseMovePointer);
+addEventListener('pointercancel',releaseMovePointer);
+addEventListener('blur',()=>{for(const k of activeMovePointers.values())keys[k]=false;activeMovePointers.clear()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const k of activeMovePointers.values())keys[k]=false;activeMovePointers.clear()}});
 $('fire').addEventListener('pointerdown',e=>{e.preventDefault();shoot()});$('reload').onclick=reload;$('use').onclick=interact;$('pause').onclick=()=>{paused=!paused;say(paused?'Paused':'Resumed')};$('start').onclick=start;
 $('update').onclick=async()=>{try{if('serviceWorker'in navigator){let reg=await navigator.serviceWorker.getRegistration();if(reg){await reg.update();say('Update check complete. Reload if a new version is available.')}else say('No service worker found yet.')}else say('Service workers are not supported here.')}catch(e){say('Could not check for updates right now.')}};
 if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)say('Update ready. Reload to apply.')})})}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.__reloaded){window.__reloaded=true;location.reload()}})}
