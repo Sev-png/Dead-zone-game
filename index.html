@@ -41,7 +41,7 @@ button{ -webkit-user-drag:none }
 </head>
 <body>
 <div id="wrap">
-<header><div class="brand">DEAD ZONE <span style="font-size:10px;color:#d6e4d2">5.1 PWA</span></div><div id="stats"><span id="hp">HP 100</span><span id="ammo">AMMO 12/48</span><span id="weapon">PISTOL</span><span id="score">SCORE 0</span></div></header>
+<header><div class="brand">DEAD ZONE <span style="font-size:10px;color:#d6e4d2">5.2 PWA</span></div><div id="stats"><span id="hp">HP 100</span><span id="ammo">AMMO 12/48</span><span id="weapon">PISTOL</span><span id="score">SCORE 0</span></div></header>
 <div id="stage"><canvas id="game"></canvas>
 <div id="hud"><div class="pill" id="objective">OBJECTIVE: Rescue 3 survivors</div><div class="pill" id="wave">ZONE 01</div></div>
 <div id="message"></div>
@@ -54,6 +54,14 @@ button{ -webkit-user-drag:none }
 <div id="footer">Offline-ready • Progress is saved on this device</div>
 </div>
 <script>
+window.addEventListener('error',function(e){
+  const box=document.getElementById('message');
+  if(box){box.textContent='STARTUP ERROR: '+(e.message||'Unknown JavaScript error')+' (line '+(e.lineno||'?')+')';box.style.display='block';}
+});
+window.addEventListener('unhandledrejection',function(e){
+  const box=document.getElementById('message');
+  if(box){box.textContent='STARTUP ERROR: '+String(e.reason||'Unexpected promise error');box.style.display='block';}
+});
 (()=>{'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
